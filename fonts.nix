@@ -16,5 +16,14 @@
     proggyfonts
     nerd-fonts.jetbrains-mono
     monaspace
+
+    # Mikoto design language (see home/options/themes.nix → custom.design.fonts)
+    (google-fonts.override {
+      fonts = [
+        "Outfit" # interface chrome
+        "ZenKakuGothicNew" # display type
+      ];
+    })
+    nerd-fonts.symbols-only # icon glyphs alongside Outfit
   ];
 }

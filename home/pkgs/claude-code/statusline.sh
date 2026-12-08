@@ -29,26 +29,32 @@ if cache_stale; then
 fi
 IFS='|' read -r branch staged modified ahead behind < "$CACHE_FILE"
 
-# Mikoto-style segment builder: colored bg cells with contrasting text
-# Usage: segment "r;g;b" "r;g;b" "content" (bg rgb, fg rgb)
-segment() { printf '\033[48;2;%sm\033[38;2;%sm %s \033[0m' "$1" "$2" "$3"; }
-sep() { printf '\033[38;2;74;74;82m─\033[0m'; }
+# Mikoto cells. @token@ placeholders are filled with "r;g;b" from the active
+# theme by default.nix. Neutral cells carry context, coloured cells meaning.
+segment() { printf "\033[48;2;%sm\033[38;2;%sm %s \033[0m" "$1" "$2" "$3"; }
+sep() { printf "\033[38;2;@rule@m─\033[0m"; }
 
 out=""
-out+="$(segment '230;133;69' '156;163;175' "󰛄")"
-out+="$(segment '28;28;34' '156;163;175' "$model")"
-out+="$(segment '6;182;212' '255;255;255' "$dir")"
+out+="$(segment "@raised@" "@subtext@" "󰛄 $model")"
+out+="$(segment "@cyan@" "@onCyan@" "$dir")"
 if [ -n "$branch" ]; then
   git_info="$branch"
   [ "$ahead" -gt 0 ] 2>/dev/null && git_info+=" ↑$ahead"
   [ "$behind" -gt 0 ] 2>/dev/null && git_info+=" ↓$behind"
-  out+="$(sep)$(segment '37;99;235' '255;255;255' " $git_info")"
+  out+="$(sep)$(segment "@blue@" "@onFill@" " $git_info")"
   git_delta=""
   [ "$staged" -gt 0 ] 2>/dev/null && git_delta="+$staged"
   [ "$modified" -gt 0 ] 2>/dev/null && git_delta+="${git_delta:+ }~$modified"
-  [ -n "$git_delta" ] && out+="$(segment '22;163;74' '255;255;255' "$git_delta")"
+  [ -n "$git_delta" ] && out+="$(segment "@purple@" "@onFill@" "$git_delta")"
 fi
 
-out+="$(sep)"
-out+="$(segment '139;92;246' '255;255;255' "$context_pct%")"
+# Context usage escalates: quiet until half full, purple past 50%, magenta past 80%
+if [ "$context_pct" -ge 80 ] 2>/dev/null; then
+  ctx_bg="@magenta@"; ctx_fg="@onFill@"
+elif [ "$context_pct" -ge 50 ] 2>/dev/null; then
+  ctx_bg="@purple@"; ctx_fg="@onFill@"
+else
+  ctx_bg="@raised@"; ctx_fg="@subtext@"
+fi
+out+="$(sep)$(segment "$ctx_bg" "$ctx_fg" "$context_pct%")"
 echo -e "$out"

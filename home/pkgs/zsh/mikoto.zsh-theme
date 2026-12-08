@@ -1,66 +1,54 @@
 # Mikoto ZSH Theme
-# Colored-cell prompt inspired by the Mikoto design language
-# Each segment is a colored background block with contrasting text
-
-# --- Palette (truecolor) ---
-# Usage: %K{...} = background, %F{...} = foreground, %k%f = reset
+# Each piece of context is a cell: a coloured block with contrasting text.
+# Neutral cells carry context (who, which env); coloured cells carry meaning
+# (cyan = where, blue = branch, purple = changes, magenta = failure).
+# Colours are substituted from the active theme by home/pkgs/zsh/default.nix.
 
 _mikoto_segment() {
   local bg=$1 fg=$2 content=$3
-  if [[ -n "$content" ]]; then
-    echo -n "%K{$bg}%F{$fg} $content %f%k"
-  fi
+  [[ -n "$content" ]] && echo -n "%K{$bg}%F{$fg} $content %f%k"
 }
 
+# A short rule joins groups of related cells
 _mikoto_separator() {
-  echo -n "%F{#4a4a52}─%f"
+  echo -n "%F{@rule@}─%f"
 }
 
-# --- Build prompt ---
 _mikoto_prompt() {
   local exit_code=$?
-
   local p=""
 
-  # Group 1: Username + Directory (related)
-  p+="$(_mikoto_segment '#1c1c22' '#9CA3AF' '%n')"
-  p+="$(_mikoto_segment '#06B6D4' '#ffffff' '%~')"
+  # Who and where
+  p+="$(_mikoto_segment '@raised@' '@subtext@' '%n')"
+  p+="$(_mikoto_segment '@cyan@' '@onCyan@' '%~')"
 
-  # Group 2: Git info (related within group)
+  # Git: branch, then uncommitted change count
   if git rev-parse --is-inside-work-tree &>/dev/null; then
     local git_info=""
     local branch=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null)
-    if [[ -n "$branch" ]]; then
-      git_info+="$(_mikoto_segment '#2563EB' '#ffffff' " $branch")"
-    fi
+    [[ -n "$branch" ]] && git_info+="$(_mikoto_segment '@blue@' '@onFill@' " $branch")"
     local changes=$(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')
-    if [[ "$changes" -gt 0 ]]; then
-      git_info+="$(_mikoto_segment '#8B5CF6' '#ffffff' "*$changes")"
-    fi
+    [[ "$changes" -gt 0 ]] && git_info+="$(_mikoto_segment '@purple@' '@onFill@' "~$changes")"
     if [[ -n "$git_info" ]]; then
-      p+="$(_mikoto_separator)"
-      p+="$git_info"
+      p+="$(_mikoto_separator)$git_info"
     fi
   fi
 
-  # Group 3: Nix shell
+  # Environment
   if [[ -n "$IN_NIX_SHELL" ]]; then
-    p+="$(_mikoto_separator)"
-    p+="$(_mikoto_segment '#22D3EE' '#0a0a0c' 'nix')"
+    p+="$(_mikoto_separator)$(_mikoto_segment '@raised@' '@subtext@' ' nix')"
   fi
 
-  # Group 4: Error
+  # Last command failed
   if [[ $exit_code -ne 0 ]]; then
-    p+="$(_mikoto_separator)"
-    p+="$(_mikoto_segment '#EC4899' '#ffffff' "!$exit_code")"
+    p+="$(_mikoto_separator)$(_mikoto_segment '@magenta@' '@onFill@' "$exit_code")"
   fi
 
-  # Newline + arrow
   p+=$'\n'
   if [[ $exit_code -ne 0 ]]; then
-    p+="%F{#EC4899}❯%f "
+    p+="%F{@magentaBright@}❯%f "
   else
-    p+="%F{#2563EB}❯%f "
+    p+="%F{@blueBright@}❯%f "
   fi
 
   echo -n "$p"

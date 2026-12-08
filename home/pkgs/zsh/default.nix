@@ -1,6 +1,19 @@
-{ config, pkgs, ... }:
 {
-  home.file.".oh-my-zsh-custom/themes/mikoto.zsh-theme".source = ./mikoto.zsh-theme;
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+let
+  inherit (config.custom.themes.${config.custom.currentTheme}) ui;
+  # Fill every @token@ in the prompt template from the active theme
+  fillTokens =
+    text: builtins.replaceStrings (map (k: "@${k}@") (lib.attrNames ui)) (lib.attrValues ui) text;
+in
+{
+  home.file.".oh-my-zsh-custom/themes/mikoto.zsh-theme".text = fillTokens (
+    builtins.readFile ./mikoto.zsh-theme
+  );
 
   programs.zsh = {
     enable = true;

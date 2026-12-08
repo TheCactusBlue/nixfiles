@@ -1,127 +1,128 @@
+/* Mikoto bar. Colours (@page, @blue, ...) and the font stack are prepended
+   from the active theme by default.nix.
+
+   The bar is a row of square cells. Each group's background is @rule and every
+   cell sits 1px apart, so the gaps read as the same 1px grid lines that separate
+   windows. Colour carries meaning only: blue = active, purple = a changed state,
+   magenta = needs attention. */
+
 * {
-  /* `otf-font-awesome` is required to be installed for icons */
-  font-family: FontAwesome, Roboto, Helvetica, Arial, sans-serif;
-  font-size: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 window#waybar {
-  background-color: rgba(43, 48, 59, 0.5);
-  color: #ffffff;
-  transition-property: background-color;
-  transition-duration: 0.5s;
+  background-color: @page;
+  border-bottom: 1px solid @rule;
+  color: @text;
 }
 
-window#waybar.hidden {
-  opacity: 0.2;
+tooltip {
+  background-color: @surface;
+  border: 1px solid @rule;
+  border-radius: 0;
 }
 
-/*
-window#waybar.empty {
-    background-color: transparent;
-}
-window#waybar.solo {
-    background-color: #FFFFFF;
-}
-*/
-
-window#waybar.termite {
-  background-color: #3f3f3f;
+tooltip label {
+  color: @text;
+  padding: 4px;
 }
 
-window#waybar.chromium {
-  background-color: #000000;
-  border: none;
-}
-
-button {
-  /* Use box-shadow instead of border so the text isn't offset */
-  box-shadow: inset 0 -3px transparent;
-  /* Avoid rounded borders under each button name */
-  border: none;
-  border-radius: 4px;
-}
-
-/* https://github.com/Alexa
-#workspaces button:hover {
-    border: none;
-    outline: none;ys/Waybar/wiki/FAQ#the-workspace-buttons-have-a-strange-hover-effect */
-button:hover {
-  background: inherit;
-}
-
-#workspaces button {
-  border-radius: 8px;
-  padding: 0 8px;
-  background-color: transparent;
-  color: #ffffff;
-}
-
-#workspaces button:hover {
-  border: none;
-  outline: none;
-  background: rgba(0, 0, 0, 0.2);
-}
-
-#workspaces button.active {
-  background-color: rgba(255, 255, 255, 0.3);
-  /* color: #1a1b26; */
-}
-
-#workspaces button.urgent {
-  background-color: #e7a4a2;
-}
-
-#mode {
-  background-color: #64727d;
-  box-shadow: inset 0 -3px #ffffff;
-}
+/* ---- The grid ---------------------------------------------------------- */
 
 .modules-left,
 .modules-right {
-  border-radius: 8px;
-  color: #ffffff;
-  background-color: #1a1b26;
+  background-color: @rule;
 }
 
-.modules-right .module {
+.modules-left .module,
+.modules-right .module,
+#workspaces button,
+#tray {
+  background-color: @surface;
+  color: @subtext;
+  padding: 0 12px;
+  margin-left: 1px;
+}
+
+.modules-left > widget:first-child > #workspaces button:first-child {
+  margin-left: 0;
+}
+
+/* ---- Workspaces -------------------------------------------------------- */
+
+/* The container is a .module too; only its buttons are cells */
+#workspaces {
+  background-color: transparent;
+  padding: 0;
+  margin: 0;
+}
+
+#workspaces button {
   padding: 0 10px;
-  margin: 0px 0px;
 }
 
-/* If workspaces is the leftmost module, omit left margin */
-/* .modules-left>widget:first-child>#workspaces {
-    margin-left: 0;
-} */
-
-/* If workspaces is the rightmost module, omit right margin */
-/* .modules-right>widget:last-child>#workspaces {
-    margin-right: 0;
-} */
-
-@keyframes blink {
-  to {
-    background-color: #ffffff;
-    color: #000000;
-  }
+#workspaces button:hover {
+  background: @raised;
+  color: @text;
 }
 
-/* Using steps() instead of linear as a timing function to limit cpu usage */
-#battery.critical:not(.charging) {
-  background-color: #f53c3c;
-  color: #ffffff;
-  animation-name: blink;
-  animation-duration: 0.5s;
-  animation-timing-function: steps(12);
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
+#workspaces button.active {
+  background-color: @blue;
+  color: @onFill;
 }
 
-#power-profiles-daemon {
-  padding-right: 15px;
+#workspaces button.urgent {
+  background-color: @magenta;
+  color: @onFill;
 }
 
-label:focus {
-  background-color: #000000;
+#submap {
+  background-color: @purple;
+  color: @onFill;
+}
+
+/* ---- Focused window ---------------------------------------------------- */
+
+#window {
+  color: @subtext;
+  padding: 0 16px;
+}
+
+/* ---- Status ------------------------------------------------------------ */
+
+#pulseaudio.muted,
+#pulseaudio.source-muted,
+#bluetooth.off,
+#bluetooth.disabled,
+#bluetooth.no-controller {
+  color: @muted;
+}
+
+#bluetooth.connected {
+  color: @text;
+}
+
+#network.disconnected {
+  color: @magentaBright;
+}
+
+#idle_inhibitor.activated {
+  background-color: @purple;
+  color: @onFill;
+}
+
+#power-profiles-daemon.performance {
+  color: @blueBright;
+}
+
+#temperature.critical {
+  background-color: @magenta;
+  color: @onFill;
 }
 
 #tray > .passive {
@@ -130,34 +131,47 @@ label:focus {
 
 #tray > .needs-attention {
   -gtk-icon-effect: highlight;
-  background-color: #eb4d4b;
+  background-color: @magenta;
 }
 
-#keyboard-state > label {
-  padding: 0 5px;
-}
-
-#keyboard-state > label.locked {
-  background: rgba(0, 0, 0, 0.2);
-}
-
-#scratchpad {
-  background: rgba(0, 0, 0, 0.2);
-}
-
-#scratchpad.empty {
-  background-color: transparent;
-}
-
-#privacy {
-  padding: 0;
-}
-
-#privacy-item {
-  padding: 0 5px;
-  color: white;
+/* The clock anchors the right edge: the one cell set in full-strength text */
+#clock {
+  background-color: @raised;
+  color: @text;
+  font-weight: 700;
+  font-feature-settings: "tnum";
+  padding: 0 14px;
 }
 
 #custom-power {
-  font-size: 20px;
+  padding: 0 14px;
+}
+
+#custom-power:hover {
+  background-color: @magenta;
+  color: @onFill;
+}
+
+/* ---- Menus (power menu, tray menus) ------------------------------------ */
+
+menu {
+  background-color: @surface;
+  border: 1px solid @rule;
+  padding: 0;
+}
+
+menuitem {
+  color: @text;
+  padding: 6px 16px;
+}
+
+menuitem:hover {
+  background-color: @blue;
+  color: @onFill;
+}
+
+menu separator {
+  background-color: @rule;
+  min-height: 1px;
+  margin: 0;
 }

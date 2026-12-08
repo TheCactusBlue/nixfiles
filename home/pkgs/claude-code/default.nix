@@ -6,6 +6,23 @@
   ...
 }:
 let
+  inherit (config.custom.themes.${config.custom.currentTheme}) ui;
+
+  # "#2563eb" -> "37;99;235" for truecolor escape sequences
+  hexToRgb =
+    hex:
+    lib.concatMapStringsSep ";"
+      (i: toString (lib.fromHexString (builtins.substring i 2 (lib.removePrefix "#" hex))))
+      [
+        0
+        2
+        4
+      ];
+
+  statusline = builtins.replaceStrings (map (k: "@${k}@") (lib.attrNames ui)) (map hexToRgb (
+    lib.attrValues ui
+  )) (builtins.readFile ./statusline.sh);
+
   allowedDomains = [
     # Repositories
     "github.com"
@@ -75,7 +92,7 @@ in
       ++ map (site: "WebFetch(domain:${site})") allowedDomains;
 
       statusLine = {
-        command = builtins.readFile ./statusline.sh;
+        command = statusline;
         padding = 0;
         type = "command";
       };

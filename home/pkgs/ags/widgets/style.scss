@@ -1,20 +1,43 @@
-// https://gitlab.gnome.org/GNOME/gtk/-/blob/gtk-3-24/gtk/theme/Adwaita/_colors-public.scss
-$fg-color: #{"@theme_fg_color"};
-$bg-color: #{"@theme_bg_color"};
+// Mikoto tokens, mirrored from home/themes/mikoto.nix (SCSS can't read Nix).
+// Keep in step with waybar/style.css: square cells on 1px @rule gaps.
+$page: #0a0a0c;
+$surface: #141418;
+$raised: #1c1c22;
+$rule: #2a2a32;
+$text: #ececf1;
+$subtext: #9ca3af;
+$blue: #2563eb;
+$on-fill: #ffffff;
 
 window.Bar {
-  background: transparent;
-  color: $fg-color;
-  font-weight: bold;
+  background: $page;
+  color: $text;
+  font-family: "Outfit", "Symbols Nerd Font", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  border-bottom: 1px solid $rule;
 
-  > centerbox {
-    background: $bg-color;
-    border-radius: 10px;
-    margin: 8px;
+  > box {
+    background: $rule;
   }
 
   button {
-    border-radius: 8px;
-    margin: 2px;
+    background: $surface;
+    color: $subtext;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0 0 0 1px;
+    padding: 0 10px;
+
+    &:hover {
+      background: $raised;
+      color: $text;
+    }
+
+    &.active {
+      background: $blue;
+      color: $on-fill;
+    }
   }
 }

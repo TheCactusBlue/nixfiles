@@ -17,6 +17,12 @@ let
   # Lua string literal. JSON quoting is Lua-compatible for these values.
   str = builtins.toJSON;
 
+  inherit (config.custom.themes.${config.custom.currentTheme}) ui;
+  design = config.custom.design;
+  # Hyprland colour literal from a theme hex, with optional alpha byte
+  col = hex: "rgb(${lib.removePrefix "#" hex})";
+  colA = hex: alpha: "rgba(${lib.removePrefix "#" hex}${alpha})";
+
   # Programs
   terminal = "ghostty";
   fileManager = "nautilus";
@@ -106,20 +112,20 @@ in
 
     # Everything that used to be a bare hyprlang section lives under hl.config
     config = {
+      # Windows are Mikoto cells: square, ruled, the focused one charged blue
       general = {
-        gaps_in = 5;
-        gaps_out = 20;
-        # border_size = 2;
-        border_size = 0;
+        gaps_in = design.gap / 2;
+        gaps_out = design.margin;
+        border_size = design.border;
         col = {
           active_border = {
             colors = [
-              "rgba(33ccffee)"
-              "rgba(00ff99ee)"
+              (col ui.blue)
+              (col ui.cyan)
             ];
-            angle = 45;
+            angle = 135;
           };
-          inactive_border = "rgba(59595900)";
+          inactive_border = col ui.rule;
         };
         resize_on_border = false;
         allow_tearing = false;
@@ -127,7 +133,7 @@ in
       };
 
       decoration = {
-        rounding = 10;
+        rounding = design.radius;
         rounding_power = 2;
         active_opacity = 1.0;
         inactive_opacity = 1.0;
@@ -136,7 +142,7 @@ in
           enabled = false;
           range = 4;
           render_power = 3;
-          color = "rgba(1a1a1aee)";
+          color = colA ui.page "ee";
         };
 
         blur = {
@@ -161,8 +167,10 @@ in
 
       # Misc settings
       misc = {
-        force_default_wallpaper = -1;
-        disable_hyprland_logo = false;
+        force_default_wallpaper = 0;
+        disable_hyprland_logo = true;
+        disable_splash_rendering = true;
+        background_color = col ui.page;
       };
 
       # Input settings
@@ -301,7 +309,7 @@ in
         name = "wofi-blur";
         match.namespace = "^(wofi)$";
         blur = true;
-        ignore_alpha = 0.2;
+        ignore_alpha = 0.5;
       }
     ];
 

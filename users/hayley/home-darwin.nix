@@ -21,7 +21,7 @@
   ];
 
   custom = {
-    currentTheme = "tokyo-night";
+    currentTheme = "mikoto";
   };
 
   home.packages = with pkgs; [

@@ -39,7 +39,7 @@
         -- monitor id, which is what the old plugin defaulted to. To pin them to
         -- specific outputs instead (1-10 on the first listed, 11-20 on the
         -- next, ...), uncomment and list them in the desired order:
-        -- hs.monitor_priority({ "DP-4", "DP-5", "DP-2" })
+        -- hs.monitor_priority({ "DP-4", "DP-2" })
       '';
     };
   };

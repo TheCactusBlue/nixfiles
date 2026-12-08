@@ -1,9 +1,16 @@
 {
   config,
+  lib,
   pkgs,
   inputs,
   ...
 }:
+let
+  inherit (config.custom.themes.${config.custom.currentTheme}) ui;
+  design = config.custom.design;
+  col = hex: "rgb(${lib.removePrefix "#" hex})";
+  colA = hex: alpha: "rgba(${lib.removePrefix "#" hex}${alpha})";
+in
 {
   imports = [
     ./gtk-fix.nix
@@ -19,7 +26,9 @@
   };
 
   services.hypridle = {
-    enable = true;
+    # Disabled for now: Hyprland crashed both times hypridle DPMS'd the
+    # monitors off after the 30min timeout (2026-12-08).
+    enable = false;
     settings = {
       # general = {
       #   lock_cmd = "pidof hyprlock || hyprlock";
@@ -41,107 +50,114 @@
       ];
     };
   };
+  # Lock screen: the clock is the whole composition. One blue rule ties the
+  # clock, date and password cell into a single block in the lower left.
   programs.hyprlock = {
     enable = true;
-    settings = {
-      "$font" = "Monospace";
+    settings =
+      let
+        x = 96; # left edge of the block
+        bottom = 96; # baseline of the password cell
+      in
+      {
+        general = {
+          hide_cursor = true;
+          ignore_empty_input = true;
+        };
 
-      general = {
-        hide_cursor = false;
-      };
+        animations = {
+          enabled = true;
+          bezier = "linear, 1, 1, 0, 0";
+          animation = [
+            "fadeIn, 1, 4, linear"
+            "fadeOut, 1, 4, linear"
+            "inputFieldDots, 1, 2, linear"
+          ];
+        };
 
-      # uncomment to enable fingerprint authentication
-      # auth = {
-      #   fingerprint = {
-      #     enabled = true;
-      #     ready_message = "Scan fingerprint to unlock";
-      #     present_message = "Scanning...";
-      #     retry_delay = 250; # in milliseconds
-      #   };
-      # };
+        background = {
+          monitor = "";
+          path = "screenshot";
+          blur_passes = 3;
+          blur_size = 6;
+          brightness = 0.45;
+          color = col ui.page;
+        };
 
-      animations = {
-        enabled = true;
-        bezier = "linear, 1, 1, 0, 0";
-        animation = [
-          "fadeIn, 1, 5, linear"
-          "fadeOut, 1, 5, linear"
-          "inputFieldDots, 1, 2, linear"
+        shape = [
+          # The accent rule
+          {
+            monitor = "";
+            size = "4, 330";
+            color = col ui.blue;
+            rounding = 0;
+            border_size = 0;
+            position = "${toString (x - 28)}, ${toString bottom}";
+            halign = "left";
+            valign = "bottom";
+          }
+        ];
+
+        input-field = {
+          monitor = "";
+          size = "400, 52";
+          outline_thickness = 2;
+          rounding = design.radius;
+          inner_color = colA ui.surface "e6";
+          outer_color = col ui.rule;
+          check_color = col ui.blue;
+          fail_color = col ui.magenta;
+          capslock_color = col ui.purple;
+          font_color = col ui.text;
+          font_family = design.fonts.mono;
+          fade_on_empty = false;
+          placeholder_text = "<span foreground=\"${ui.muted}\">Password</span>";
+          fail_text = "<span foreground=\"${ui.magentaBright}\">$PAMFAIL</span>";
+          dots_size = 0.22;
+          dots_spacing = 0.4;
+          dots_center = false;
+          position = "${toString x}, ${toString bottom}";
+          halign = "left";
+          valign = "bottom";
+        };
+
+        label = [
+          # Time
+          {
+            monitor = "";
+            text = "$TIME";
+            color = col ui.text;
+            font_size = 150;
+            font_family = "${design.fonts.display} Black";
+            position = "${toString (x - 8)}, ${toString (bottom + 130)}";
+            halign = "left";
+            valign = "bottom";
+          }
+          # Date
+          {
+            monitor = "";
+            text = ''cmd[update:60000] date +"%A, %-d %B"'';
+            color = col ui.subtext;
+            font_size = 20;
+            font_family = design.fonts.ui;
+            position = "${toString x}, ${toString (bottom + 84)}";
+            halign = "left";
+            valign = "bottom";
+          }
+          # Keyboard layout, beside the password cell
+          {
+            monitor = "";
+            text = "$LAYOUT[en,ru]";
+            color = col ui.muted;
+            font_size = 13;
+            font_family = design.fonts.mono;
+            onclick = "hyprctl switchxkblayout all next";
+            position = "${toString (x + 420)}, ${toString (bottom + 16)}";
+            halign = "left";
+            valign = "bottom";
+          }
         ];
       };
-
-      background = {
-        monitor = "";
-        path = "screenshot";
-        blur_passes = 3;
-      };
-
-      input-field = {
-        monitor = "";
-        size = "20%, 5%";
-        outline_thickness = 3;
-        inner_color = "rgba(0, 0, 0, 0.0)"; # no fill
-
-        outer_color = "rgba(33ccffee) rgba(00ff99ee) 45deg";
-        check_color = "rgba(00ff99ee) rgba(ff6633ee) 120deg";
-        fail_color = "rgba(ff6633ee) rgba(ff0066ee) 40deg";
-
-        font_color = "rgb(143, 143, 143)";
-        fade_on_empty = false;
-        rounding = 15;
-
-        font_family = "$font";
-        placeholder_text = "Input password...";
-        fail_text = "$PAMFAIL";
-
-        # uncomment to use a letter instead of a dot to indicate the typed password
-        # dots_text_format = "*";
-        # dots_size = 0.4;
-        dots_spacing = 0.3;
-
-        # uncomment to use an input indicator that does not show the password length (similar to swaylock's input indicator)
-        # hide_input = true;
-
-        position = "0, -20";
-        halign = "center";
-        valign = "center";
-      };
-
-      label = [
-        # TIME
-        {
-          monitor = "";
-          text = "$TIME"; # ref. https://wiki.hyprland.org/Hypr-Ecosystem/hyprlock/#variable-substitution
-          font_size = 90;
-          font_family = "$font";
-
-          position = "-30, 0";
-          halign = "right";
-          valign = "top";
-        }
-        # DATE
-        {
-          monitor = "";
-          text = ''cmd[update:60000] date +"%A, %d %B %Y"''; # update every 60 seconds
-          font_size = 25;
-          font_family = "$font";
-
-          position = "-30, -150";
-          halign = "right";
-          valign = "top";
-        }
-        {
-          monitor = "";
-          text = "$LAYOUT[en,ru]";
-          font_size = 24;
-          onclick = "hyprctl switchxkblayout all next";
-
-          position = "250, -20";
-          halign = "center";
-          valign = "center";
-        }
-      ];
-    };
   };
 
   services.hyprpaper = {
@@ -174,6 +190,6 @@
     # x11.enable = true;
     package = pkgs.bibata-cursors;
     name = "Bibata-Modern-Classic";
-    size = 16;
+    size = 24;
   };
 }
