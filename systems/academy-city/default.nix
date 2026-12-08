@@ -34,23 +34,19 @@
   services.blueman.enable = true;
 
   desktop.hyprland.monitors = [
+    # Main: Dell U5226KW (6144x2560 → 4608x1920 logical at 4/3 scale).
+    # Matched by description since the NVIDIA connector name can shift.
     {
-      output = "DP-4";
-      mode = "2560x1440@60";
+      output = "desc:Dell Inc. DELL U5226KW 6DWTNF4";
+      mode = "6144x2560@120";
       position = "0x0";
-      scale = "1";
-    }
-    {
-      output = "DP-5";
-      mode = "3840x2160@60";
-      position = "2560x0";
-      scale = "1.5";
+      scale = "1.333333";
     }
     # Hyte Y70 monitor - scaled to ~1600 pxs
     {
       output = "DP-2";
       mode = "2560x682@60";
-      position = "5120x0";
+      position = "4608x0";
       scale = "1";
       transform = 3;
     }

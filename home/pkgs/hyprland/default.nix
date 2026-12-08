@@ -146,25 +146,14 @@
 
   services.hyprpaper = {
     enable = true;
-    settings =
-      let
-        wallpaper_left = "/home/hayley/Pictures/Wallpapers/wp-upscaled-left.png";
-        wallpaper_right = "/home/hayley/Pictures/Wallpapers/wp-upscaled-right.png";
-
-      in
+    # Matched by description (like the monitor config) since the Dell's
+    # connector name changes between DP and HDMI. The HYTE gets no wallpaper.
+    settings.wallpaper = [
       {
-
-        wallpaper = [
-          {
-            monitor = "DP-4";
-            path = wallpaper_left;
-          }
-          {
-            monitor = "DP-5";
-            path = wallpaper_right;
-          }
-        ];
-      };
+        monitor = "desc:Dell Inc. DELL U5226KW 6DWTNF4";
+        path = "/home/hayley/Pictures/Wallpapers/wp-upscaled.png";
+      }
+    ];
   };
 
   services.hyprpolkitagent.enable = true;
