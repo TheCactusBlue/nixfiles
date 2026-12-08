@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a personal NixOS configuration using Nix flakes, Hyprland window manager, and Home Manager. The configuration is modular and organized for a system called "academy-city".
+This is a personal NixOS configuration using Nix flakes, the niri scrolling-tiling compositor, and Home Manager. The configuration is modular and organized for a system called "academy-city".
 
 ## Essential Commands
 
@@ -74,4 +74,4 @@ nix flake check
 - Development packages: nodejs, rust, git, vscode, claude-code
 
 ### Monitor Configuration
-The system supports multi-monitor setups defined in `systems/academy-city/default.nix` using Hyprland's monitor configuration syntax.
+Monitors are defined in `systems/academy-city/default.nix` via the `desktop.niri.outputs` option (`options/niri.nix`), which `home/pkgs/niri/settings.nix` renders into niri `output` blocks. The niri config is KDL generated from Nix and checked with `niri validate` at build time.

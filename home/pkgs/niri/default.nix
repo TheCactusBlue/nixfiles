@@ -41,9 +41,10 @@ let
 
       "$target/activate" --driver-version 1 > /dev/null
 
-      # Pick up the new colours: Hyprland and GTK/dconf are handled by the
-      # activation itself; the bar restarts and terminals reload their config.
-      hyprctl reload config-only > /dev/null || true
+      # Pick up the new colours: GTK/dconf are handled by the activation
+      # itself, niri reloads its config (it also notices the new symlink on
+      # its own), the bar restarts and terminals reload their config.
+      niri msg action load-config-file > /dev/null || true
       # Nix wraps both binaries (.waybar-wrapped), so match the command line
       pkill -f '(^|/)waybar( |$)' || true
       setsid -f waybar > /dev/null 2>&1
@@ -55,33 +56,28 @@ in
   imports = [
     ./gtk-fix.nix
     ./settings.nix
-    ./hyprsplit.nix
   ];
-  wayland.windowManager.hyprland = {
-    enable = true;
-    # hyprlang is deprecated since Hyprland 0.55; this writes hyprland.lua
-    # instead of hyprland.conf. Becomes the default at stateVersion 26.05.
-    configType = "lua";
-    # hyprsplit is no longer a plugin — it's a Lua library now, see ./hyprsplit.nix
-  };
+
+  # The niri session itself comes from `programs.niri` in the system config;
+  # its config file is rendered in ./settings.nix. The hypr* tools below are
+  # compositor-agnostic and run fine under niri.
 
   services.hypridle = {
     # Disabled for now: Hyprland crashed both times hypridle DPMS'd the
-    # monitors off after the 30min timeout (2026-12-08).
+    # monitors off after the 30min timeout (2026-12-08). That was a Hyprland
+    # crash, so this may be safe to turn back on under niri.
     enable = false;
     settings = {
       # general = {
       #   lock_cmd = "pidof hyprlock || hyprlock";
       #   before_sleep_cmd = "loginctl lock-session";
-      #   after_sleep_cmd = "hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'";
+      #   after_sleep_cmd = "niri msg action power-on-monitors";
       # };
       listener = [
         {
           timeout = 1800; # 30min
-          # With a Lua config, `hyprctl dispatch` evals its argument as Lua
-          # (shorthand for hl.dispatch(...)), so the old `dpms off` no longer parses.
-          on-timeout = "hyprctl dispatch 'hl.dsp.dpms({ action = \"off\" })'";
-          on-resume = "hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'";
+          on-timeout = "niri msg action power-off-monitors";
+          on-resume = "niri msg action power-on-monitors";
         }
         # {
         #   timeout = 2100; # 35min
@@ -191,7 +187,7 @@ in
             color = col ui.muted;
             font_size = 13;
             font_family = design.fonts.ui;
-            onclick = "hyprctl switchxkblayout all next";
+            onclick = "niri msg action switch-layout next";
             position = "${toString (x + 420)}, ${toString (bottom + 16)}";
             halign = "left";
             valign = "bottom";
@@ -202,11 +198,13 @@ in
 
   services.hyprpaper = {
     enable = true;
-    # Matched by description (like the monitor config) since the Dell's
-    # connector name changes between DP and HDMI. The HYTE gets no wallpaper.
+    # Matched by description since the Dell's connector name changes between
+    # DP and HDMI. The HYTE gets no wallpaper (niri fills it with the theme's
+    # page colour). niri describes outputs as "<make> - <model> - <connector>",
+    # and hyprpaper matches `desc:` as a prefix, so leave the connector off.
     settings.wallpaper = [
       {
-        monitor = "desc:Dell Inc. DELL U5226KW 6DWTNF4";
+        monitor = "desc:Dell Inc. - DELL U5226KW";
         path = "/home/hayley/Pictures/Wallpapers/wp-upscaled.png";
       }
     ];
@@ -216,10 +214,10 @@ in
 
   home.packages = with pkgs; [
     themeToggle
+    # Qt style for hyprpolkitagent's dialog
     hyprland-qt-support
     pavucontrol
     pwvucontrol
-    hyprshot
     nautilus
     brightnessctl
     playerctl

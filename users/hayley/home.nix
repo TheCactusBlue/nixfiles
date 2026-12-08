@@ -4,7 +4,7 @@
     ../../home/home-base.nix
   ]
   ++ map (path: ../../home/pkgs + path) [
-    /hyprland/default.nix
+    /niri/default.nix
     /waybar/default.nix
     /wofi/default.nix
     /ghostty/default.nix

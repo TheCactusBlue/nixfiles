@@ -79,11 +79,6 @@ tooltip label {
   color: @magentaBright;
 }
 
-#submap {
-  background-color: alpha(@purple, 0.25);
-  color: @purpleBright;
-}
-
 /* ---- Focused window ---------------------------------------------------- */
 
 #window {

@@ -7,7 +7,7 @@ Personal NixOS configuration. I'm pretty new to NixOS, so this is probably all w
 ## System Info
 
 - NixOS
-- Hyprland
+- niri (scrolling tiling)
 - Waybar
 
 ## How to use

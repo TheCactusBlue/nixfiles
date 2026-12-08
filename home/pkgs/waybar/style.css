@@ -81,11 +81,6 @@ tooltip label {
   color: @onFill;
 }
 
-#submap {
-  background-color: @purple;
-  color: @onFill;
-}
-
 /* ---- Focused window ---------------------------------------------------- */
 
 #window {

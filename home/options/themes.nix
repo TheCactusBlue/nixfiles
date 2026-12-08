@@ -257,7 +257,7 @@ in
     gap = mkOption {
       type = types.int;
       default = 4;
-      description = "Space between windows in px (twice Hyprland's gaps_in)";
+      description = "Space between windows in px (niri `gaps`)";
     };
     margin = mkOption {
       type = types.int;
@@ -279,7 +279,7 @@ in
     glass = mkOption {
       type = types.float;
       default = 0.96;
-      description = "Opacity of floating chrome (bar, launcher); Hyprland blurs what shows through";
+      description = "Opacity of floating chrome (bar, launcher); niri blurs what shows through";
     };
     tint = mkOption {
       type = types.float;
