@@ -10,6 +10,46 @@ let
   design = config.custom.design;
   col = hex: "rgb(${lib.removePrefix "#" hex})";
   colA = hex: alpha: "rgba(${lib.removePrefix "#" hex}${alpha})";
+
+  # Light/dark switch. A theme with a `counterpart` gets a Home Manager
+  # specialisation (see home/options/themes.nix); this activates it, or goes
+  # back to the base generation it came from. A rebuild always lands on the
+  # base theme. Bound to SUPER+SHIFT+T.
+  themeToggle = pkgs.writeShellApplication {
+    name = "theme-toggle";
+    runtimeInputs = with pkgs; [
+      coreutils
+      procps
+      util-linux
+      libnotify
+    ];
+    text = ''
+      state="''${XDG_STATE_HOME:-$HOME/.local/state}"
+      current=$(readlink -f "$state/home-manager/gcroots/current-home")
+      saved="$state/theme-toggle/base"
+
+      if [ -x "$current/specialisation/theme-counterpart/activate" ]; then
+        mkdir -p "$(dirname "$saved")"
+        echo "$current" > "$saved"
+        target="$current/specialisation/theme-counterpart"
+      elif [ -f "$saved" ] && [ -x "$(cat "$saved")/activate" ]; then
+        target=$(cat "$saved")
+      else
+        notify-send "Theme" "This theme has no light or dark version to switch to."
+        exit 1
+      fi
+
+      "$target/activate" --driver-version 1 > /dev/null
+
+      # Pick up the new colours: Hyprland and GTK/dconf are handled by the
+      # activation itself; the bar restarts and terminals reload their config.
+      hyprctl reload config-only > /dev/null || true
+      # Nix wraps both binaries (.waybar-wrapped), so match the command line
+      pkill -f '(^|/)waybar( |$)' || true
+      setsid -f waybar > /dev/null 2>&1
+      pkill -USR2 -f '(^|/)ghostty( |$)' || true
+    '';
+  };
 in
 {
   imports = [
@@ -90,7 +130,7 @@ in
             monitor = "";
             size = "4, 330";
             color = col ui.blue;
-            rounding = 0;
+            rounding = if design.radius > 0 then 2 else 0;
             border_size = 0;
             position = "${toString (x - 28)}, ${toString bottom}";
             halign = "left";
@@ -109,7 +149,7 @@ in
           fail_color = col ui.magenta;
           capslock_color = col ui.purple;
           font_color = col ui.text;
-          font_family = design.fonts.mono;
+          font_family = design.fonts.ui;
           fade_on_empty = false;
           placeholder_text = "<span foreground=\"${ui.muted}\">Password</span>";
           fail_text = "<span foreground=\"${ui.magentaBright}\">$PAMFAIL</span>";
@@ -150,7 +190,7 @@ in
             text = "$LAYOUT[en,ru]";
             color = col ui.muted;
             font_size = 13;
-            font_family = design.fonts.mono;
+            font_family = design.fonts.ui;
             onclick = "hyprctl switchxkblayout all next";
             position = "${toString (x + 420)}, ${toString (bottom + 16)}";
             halign = "left";
@@ -175,6 +215,7 @@ in
   services.hyprpolkitagent.enable = true;
 
   home.packages = with pkgs; [
+    themeToggle
     hyprland-qt-support
     pavucontrol
     pwvucontrol

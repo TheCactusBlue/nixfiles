@@ -1,0 +1,176 @@
+/* Soft bar (Ajisai). Colours (@glass, @tint, @blue, ...) and the font stack
+   are prepended from the active theme by default.nix.
+
+   The bar is a frosted strip flush with the top edge, so it costs no extra
+   space and meets gapless windows cleanly. Modules are pills with no fill
+   until they mean something: a tint of
+   the role colour behind the label, never a solid slab. Roles match the rest
+   of the desktop: blue = active, purple = a changed state, magenta = needs
+   attention. */
+
+* {
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+window#waybar {
+  background-color: @glass;
+  color: @subtext;
+}
+
+tooltip {
+  background-color: @surface;
+  border: 1px solid @rule;
+  border-radius: 10px;
+}
+
+tooltip label {
+  color: @text;
+  padding: 6px 8px;
+}
+
+/* ---- Pills ------------------------------------------------------------- */
+
+.modules-left,
+.modules-right {
+  margin: 0 6px;
+}
+
+.modules-left .module,
+.modules-right .module,
+#workspaces button,
+#tray {
+  background-color: transparent;
+  color: @subtext;
+  padding: 0 11px;
+  margin: 5px 1px;
+  border-radius: 8px;
+}
+
+/* ---- Workspaces -------------------------------------------------------- */
+
+/* The container is a .module too; only its buttons are pills */
+#workspaces {
+  padding: 0;
+  margin: 0;
+}
+
+#workspaces button {
+  padding: 0 10px;
+}
+
+#workspaces button:hover {
+  background-color: alpha(@text, 0.07);
+  color: @text;
+}
+
+#workspaces button.active {
+  background-color: @tint;
+  color: @blueBright;
+  font-weight: 600;
+}
+
+#workspaces button.urgent {
+  background-color: alpha(@magenta, 0.25);
+  color: @magentaBright;
+}
+
+#submap {
+  background-color: alpha(@purple, 0.25);
+  color: @purpleBright;
+}
+
+/* ---- Focused window ---------------------------------------------------- */
+
+#window {
+  color: @subtext;
+  padding: 0 16px;
+}
+
+/* ---- Status ------------------------------------------------------------ */
+
+#pulseaudio.muted,
+#pulseaudio.source-muted,
+#bluetooth.off,
+#bluetooth.disabled,
+#bluetooth.no-controller {
+  color: @muted;
+}
+
+#bluetooth.connected {
+  color: @text;
+}
+
+#network.disconnected {
+  color: @magentaBright;
+}
+
+#idle_inhibitor.activated {
+  background-color: alpha(@purple, 0.25);
+  color: @purpleBright;
+}
+
+#power-profiles-daemon.performance {
+  color: @blueBright;
+}
+
+#temperature.critical {
+  background-color: alpha(@magenta, 0.25);
+  color: @magentaBright;
+}
+
+#tray > .passive {
+  -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+  -gtk-icon-effect: highlight;
+  background-color: alpha(@magenta, 0.25);
+}
+
+/* The clock is the one label in full-strength text */
+#clock {
+  color: @text;
+  font-weight: 600;
+  font-feature-settings: "tnum";
+  padding: 0 12px;
+}
+
+#custom-power {
+  padding: 0 12px;
+}
+
+#custom-power:hover {
+  background-color: alpha(@magenta, 0.25);
+  color: @magentaBright;
+}
+
+/* ---- Menus (power menu, tray menus) ------------------------------------ */
+
+menu {
+  background-color: @surface;
+  border: 1px solid @rule;
+  border-radius: 10px;
+  padding: 4px;
+}
+
+menuitem {
+  color: @text;
+  padding: 6px 14px;
+  border-radius: 7px;
+}
+
+menuitem:hover {
+  background-color: @tint;
+  color: @blueBright;
+}
+
+menu separator {
+  background-color: @rule;
+  min-height: 1px;
+  margin: 4px 6px;
+}

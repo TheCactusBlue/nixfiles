@@ -5,8 +5,9 @@
   ...
 }:
 let
-  inherit (config.custom.themes.${config.custom.currentTheme}) ui;
+  inherit (config.custom.themes.${config.custom.currentTheme}) ui mode;
   design = config.custom.design;
+  dark = mode == "dark";
 
   # libadwaita (GTK4) and adw-gtk3 (GTK3) share these named colours, so one
   # stylesheet puts Nautilus, pavucontrol, polkit dialogs etc. on Mikoto surfaces.
@@ -46,11 +47,11 @@ in
 {
   gtk = {
     enable = true;
-    colorScheme = "dark";
+    colorScheme = mode;
 
     theme = {
       package = pkgs.adw-gtk3;
-      name = "adw-gtk3-dark";
+      name = if dark then "adw-gtk3-dark" else "adw-gtk3";
     };
 
     iconTheme = {
@@ -68,7 +69,8 @@ in
   };
 
   dconf.settings."org/gnome/desktop/interface" = {
-    color-scheme = "prefer-dark";
+    # Apps that follow the portal (Firefox, libadwaita) switch live with this
+    color-scheme = if dark then "prefer-dark" else "prefer-light";
     accent-color = "blue";
     font-name = "${design.fonts.ui} 11";
     monospace-font-name = "${design.fonts.mono} 11";

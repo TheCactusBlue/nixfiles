@@ -39,7 +39,7 @@
   ];
 
   custom = {
-    currentTheme = "mikoto";
+    currentTheme = "ajisai";
   };
 
   home.packages = with pkgs; [

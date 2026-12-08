@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  lib,
+  pkgs,
+  config,
+  ...
+}:
 
 with lib;
 
@@ -60,6 +65,35 @@ let
         ansi = mkOption {
           type = types.attrsOf types.str;
           description = "ANSI terminal color definitions (0-15)";
+        };
+
+        mode = mkOption {
+          type = types.enum [
+            "dark"
+            "light"
+          ];
+          default = "dark";
+          description = "Light or dark: drives GTK's colour scheme and editor appearance";
+        };
+
+        counterpart = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+          description = ''
+            The same theme in the opposite mode. When set, a Home Manager
+            specialisation is built for it and `theme-toggle` switches between them.
+          '';
+          example = "ajisai-light";
+        };
+
+        design = mkOption {
+          type = types.attrsOf types.anything;
+          default = { };
+          description = "Overrides for `custom.design` (geometry, chrome, shadow) while this theme is active";
+          example = {
+            radius = 12;
+            border = 0;
+          };
         };
 
         vscode = mkOption {
@@ -152,6 +186,8 @@ in
     default =
       let
         themes = [
+          "ajisai"
+          "ajisai-light"
           "mikoto"
           "one-dark"
           "tokyo-night"
@@ -172,7 +208,9 @@ in
     example = "tokyo-night";
   };
 
-  # Theme-independent design constants: type and geometry.
+  # Design constants: type and geometry. Fonts are shared by every theme; the
+  # rest default to Mikoto's square cells and a theme's `design` attribute
+  # overrides them (see `config` at the end of this file).
   options.custom.design = {
     fonts = {
       ui = mkOption {
@@ -183,7 +221,7 @@ in
       mono = mkOption {
         type = types.str;
         default = "JetBrainsMono Nerd Font Mono";
-        description = "Anything you type into: terminal, editors, launcher, prompt";
+        description = "Code only: terminal, editors, prompt. The launcher and lock screen use `ui`.";
       };
       display = mkOption {
         type = types.str;
@@ -226,5 +264,81 @@ in
       default = 10;
       description = "Space between windows and screen edges / bar";
     };
+    chrome = mkOption {
+      type = types.enum [
+        "cells"
+        "soft"
+      ];
+      default = "cells";
+      description = ''
+        Shape language for the bar and launcher. `cells`: square cells on 1px
+        rules with solid accent fills. `soft`: a floating rounded bar of pills
+        with tinted selections.
+      '';
+    };
+    glass = mkOption {
+      type = types.float;
+      default = 0.96;
+      description = "Opacity of floating chrome (bar, launcher); Hyprland blurs what shows through";
+    };
+    tint = mkOption {
+      type = types.float;
+      default = 0.22;
+      description = "Opacity of accent tints behind selected items in `soft` chrome";
+    };
+    dimInactive = mkOption {
+      type = types.float;
+      default = 0.0;
+      description = "How much to darken unfocused windows; 0 disables";
+    };
+    shadow = {
+      enabled = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Window shadows. With a zero border, the shadow is what marks focus.";
+      };
+      range = mkOption {
+        type = types.int;
+        default = 4;
+        description = "Shadow blur radius in px";
+      };
+      renderPower = mkOption {
+        type = types.int;
+        default = 3;
+        description = "Shadow falloff, 1 (soft) to 4 (tight)";
+      };
+      offset = mkOption {
+        type = types.listOf types.int;
+        default = [
+          0
+          0
+        ];
+        description = "Shadow offset as [ x y ] in px";
+      };
+      color = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Focused window shadow as #rrggbbaa; null derives it from `page`";
+      };
+      colorInactive = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Unfocused window shadow as #rrggbbaa; null uses `color`";
+      };
+    };
   };
+
+  config =
+    let
+      theme = config.custom.themes.${config.custom.currentTheme};
+    in
+    {
+      custom.design = mapAttrs (_: mkDefault) theme.design;
+
+      # The opposite mode is pre-built so switching needs no rebuild. Nested
+      # specialisations are cleared by Home Manager, so this doesn't recurse.
+      specialisation = mkIf (theme.counterpart != null) {
+        theme-counterpart.configuration.custom.currentTheme = mkForce theme.counterpart;
+      };
+    };
 }

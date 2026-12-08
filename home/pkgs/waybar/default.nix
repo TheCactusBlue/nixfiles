@@ -8,8 +8,16 @@ let
   inherit (config.custom.themes.${config.custom.currentTheme}) ui;
   design = config.custom.design;
 
-  # Every theme token becomes a GTK named colour (@blue, @surface, ...)
-  tokens = lib.concatStrings (lib.mapAttrsToList (name: hex: "@define-color ${name} ${hex};\n") ui);
+  soft = design.chrome == "soft";
+
+  # Every theme token becomes a GTK named colour (@blue, @surface, ...), plus
+  # the frosted bar fill and the accent tint behind selected pills
+  tokens =
+    lib.concatStrings (lib.mapAttrsToList (name: hex: "@define-color ${name} ${hex};\n") ui)
+    + ''
+      @define-color glass alpha(@surface, ${toString design.glass});
+      @define-color tint alpha(@blue, ${toString design.tint});
+    '';
 
   # Pango markup for the clock tooltip calendar
   span = color: text: "<span color=\"${color}\">${text}</span>";
@@ -24,13 +32,18 @@ in
           font-family: "${design.fonts.ui}", "${design.fonts.icons}", sans-serif;
         }
       ''
-      + builtins.readFile ./style.css;
+      + builtins.readFile (if soft then ./style-soft.css else ./style.css);
 
     settings.mainBar = {
       layer = "top";
       position = "top";
-      height = 30;
       spacing = 0;
+    }
+    # Both chromes sit flush on the top edge; soft pills need a little more height
+    // {
+      height = if soft then 34 else 30;
+    }
+    // {
 
       modules-left = [
         "hyprland/workspaces"

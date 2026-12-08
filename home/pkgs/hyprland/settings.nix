@@ -22,6 +22,8 @@ let
   # Hyprland colour literal from a theme hex, with optional alpha byte
   col = hex: "rgb(${lib.removePrefix "#" hex})";
   colA = hex: alpha: "rgba(${lib.removePrefix "#" hex}${alpha})";
+  # Hyprland colour literal from a #rrggbbaa token
+  hexA = hex: "rgba(${lib.removePrefix "#" hex})";
 
   # Programs
   terminal = "ghostty";
@@ -138,17 +140,26 @@ in
         active_opacity = 1.0;
         inactive_opacity = 1.0;
 
+        # With `border = 0` (Ajisai) focus is depth: the focused window casts
+        # a deeper shadow and the others dim slightly.
+        dim_inactive = design.dimInactive > 0;
+        dim_strength = design.dimInactive;
+
         shadow = {
-          enabled = false;
-          range = 4;
-          render_power = 3;
-          color = colA ui.page "ee";
+          inherit (design.shadow) enabled range offset;
+          render_power = design.shadow.renderPower;
+          color = if design.shadow.color != null then hexA design.shadow.color else colA ui.page "ee";
+        }
+        // lib.optionalAttrs (design.shadow.colorInactive != null) {
+          color_inactive = hexA design.shadow.colorInactive;
         };
 
+        # Frosted glass for the bar and launcher: enough passes that the
+        # wallpaper behind them reads as colour, not detail.
         blur = {
           enabled = true;
-          size = 5;
-          passes = 1;
+          size = 6;
+          passes = 3;
           vibrancy = 0.1696;
         };
       };
@@ -311,6 +322,13 @@ in
         blur = true;
         ignore_alpha = 0.5;
       }
+      {
+        # Frosts the bar like the launcher; fully transparent pixels stay clear
+        name = "waybar-blur";
+        match.namespace = "^(waybar)$";
+        blur = true;
+        ignore_alpha = 0.5;
+      }
     ];
 
     # Device settings
@@ -373,6 +391,9 @@ in
       (bind "${mainMod} + PRINT" (exec "hyprshot -m window --clipboard-only"))
       (bind "PRINT" (exec "hyprshot -m output --clipboard-only"))
       (bind "${mainMod} + SHIFT + PRINT" (exec "hyprshot -m region --clipboard-only"))
+
+      # Swap between the light and dark versions of the current theme
+      (bind "${mainMod} + SHIFT + T" (exec "theme-toggle"))
 
       # Screen control (no argument means toggle)
       (bind "${mainMod} + SHIFT + L" "hl.dsp.dpms()")

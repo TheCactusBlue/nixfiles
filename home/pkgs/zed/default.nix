@@ -26,7 +26,7 @@ let
     themes = [
       {
         name = themeName;
-        appearance = "dark";
+        appearance = theme.mode;
         style = {
           background = ui.page;
           border = ui.rule;
