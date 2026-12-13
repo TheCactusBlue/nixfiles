@@ -62,30 +62,21 @@ in
   # its config file is rendered in ./settings.nix. The hypr* tools below are
   # compositor-agnostic and run fine under niri.
 
-  services.hypridle = {
-    # Disabled for now: Hyprland crashed both times hypridle DPMS'd the
-    # monitors off after the 30min timeout (2026-12-08). That was a Hyprland
-    # crash, so this may be safe to turn back on under niri.
-    enable = false;
-    settings = {
-      # general = {
-      #   lock_cmd = "pidof hyprlock || hyprlock";
-      #   before_sleep_cmd = "loginctl lock-session";
-      #   after_sleep_cmd = "niri msg action power-on-monitors";
-      # };
-      listener = [
-        {
-          timeout = 1800; # 30min
-          on-timeout = "niri msg action power-off-monitors";
-          on-resume = "niri msg action power-on-monitors";
-        }
-        # {
-        #   timeout = 2100; # 35min
-        #   on-timeout = "loginctl lock-session";
-        # }
-      ];
-    };
+  # Power the monitors off after 30min idle. niri has no idle timeout of its
+  # own; it implements ext-idle-notify and the wiki pairs it with swayidle.
+  # Deliberately no suspend: background jobs keep running. Any input wakes
+  # the monitors, and the waybar idle_inhibitor toggle pauses the timer.
+  # The service PATH only has bash, hence the absolute path to niri.
+  services.swayidle = {
+    enable = true;
+    timeouts = [
+      {
+        timeout = 1800;
+        command = "/run/current-system/sw/bin/niri msg action power-off-monitors";
+      }
+    ];
   };
+
   # Lock screen: the clock is the whole composition. One blue rule ties the
   # clock, date and password cell into a single block in the lower left.
   programs.hyprlock = {
