@@ -1,5 +1,5 @@
 { pkgs, ... }:
-# Ajisai: hydrangea blues and violets on soft indigo slate, drawn from the
+# Ajisai: hydrangea blues and violets on muted violet slate, drawn from the
 # Academy City café wallpaper. Mikoto's colour roles, daylit instead of neon:
 # lower contrast, tinted selections instead of solid slabs, rounded floating
 # chrome, and focus shown by depth (shadow + dim) rather than an outline.
@@ -11,16 +11,16 @@
 
   vscode = "Default Dark Modern";
 
-  background = "#111526";
+  background = "#14131c";
   foreground = "#dde3ef";
 
   ui = {
-    page = "#0d1020";
-    base = "#111526";
-    surface = "#171c30";
-    raised = "#20263d";
-    highlight = "#283050";
-    rule = "#2a3049";
+    page = "#100f17";
+    base = "#14131c";
+    surface = "#1c1a25";
+    raised = "#262431";
+    highlight = "#312f41";
+    rule = "#302e3d";
 
     text = "#dde3ef";
     subtext = "#9fa9c2";
@@ -35,8 +35,8 @@
     magenta = "#dc7f9d";
     magentaBright = "#efa2b9";
 
-    onFill = "#0d1020";
-    onCyan = "#0d1020";
+    onFill = "#100f17";
+    onCyan = "#100f17";
   };
 
   # Cool structure, one green from the leaves for strings, rose for literals.
@@ -53,7 +53,7 @@
   };
 
   ansi = {
-    "0" = "#171c30";
+    "0" = "#1c1a25";
     "1" = "#dc7f9d";
     "2" = "#8fcf9f";
     "3" = "#e6c27a";
@@ -88,8 +88,8 @@
         0
         10
       ];
-      color = "#04051299";
-      colorInactive = "#04051244";
+      color = "#07060c99";
+      colorInactive = "#07060c44";
     };
   };
 }
