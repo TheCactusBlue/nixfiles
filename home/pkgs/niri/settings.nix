@@ -436,6 +436,16 @@ let
         }
     }
 
+    // Notifications float over windows like the launcher
+    layer-rule {
+        match namespace="^notifications$"
+        geometry-corner-radius ${toString design.radius}
+        background-effect {
+            blur true
+            xray false
+        }
+    }
+
     overview {
         backdrop-color ${str ui.page}
     }

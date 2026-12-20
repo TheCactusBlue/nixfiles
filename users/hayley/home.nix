@@ -7,6 +7,7 @@
     /niri/default.nix
     /waybar/default.nix
     /wofi/default.nix
+    /mako/default.nix
     /ghostty/default.nix
 
     # general
